@@ -1,0 +1,121 @@
+URUCHOMIENIE PRZETWARZANIA W KNIME (OBU → MAN GRADE)
+====================================================
+
+Instrukcja dotyczy workflowów KNIME z katalogu workflowy_knime/ (obok archiwum z danymi):
+  OBU.knar                – grupa workflowów OBU (przetwarzanie przejazdów i modele ocen) + plik gears.csv
+  AllInOneTESTv2.knwf, DrivingErrors.knwf, Global Class Test.knwf – workflowy pomocnicze / testowe
+
+Główny łańcuch:
+  1) OBU tune  – z surowych przejazdów amatorów liczy cechy manewrów i dołącza oceny eksperta → plik amatorzy.csv
+  2) MAN GRADE – na podstawie amatorzy.csv uczy modele ocen i podaje ich trafność
+
+
+1. Wersja KNIME
+---------------
+  Wersja:  KNIME Analytics Platform 5.2.0 (w tej wersji zapisano OBU tune, OBU 2 i MAN GRADE; pozostałe
+           workflowy pochodzą z wersji 4.7–5.1 i otwierają się w 5.2.0 bez zmian).
+  System:  Windows, macOS lub Linux (na macOS/Linux wymagana poprawka węzła #676 – pkt 4).
+  Pobranie: wersje archiwalne – https://www.knime.com/download-previous-versions (wybrać 5.2.0),
+           wersja bieżąca – https://www.knime.com/downloads. Nowsza wersja 5.x zwykle otworzy workflowy,
+           ale wyniki mogą się nieznacznie różnić.
+  Pamięć:  w pliku knime.ini (katalog instalacji) ustawić -Xmx8g lub więcej.
+
+
+2. Wymagane rozszerzenia
+------------------------
+Instalacja: File → Install KNIME Extensions… (w nowym interfejsie: Menu → Install extensions).
+Przy otwarciu workflowu z brakującymi węzłami KNIME sam proponuje ich wyszukanie i instalację.
+
+  KNIME Javasnippet                              – wszystkie workflowy
+  KNIME Math Expression (JEP)                    – wszystkie workflowy
+  KNIME Expressions                              – OBU*
+  KNIME Timeseries nodes                         – OBU*, AllInOneTESTv2
+  KNIME Quick Forms                              – OBU*, AllInOneTESTv2
+  KNIME JavaScript Views                         – OBU*, DrivingErrors, Global Class Test
+  KNIME Weka Data Mining Integration (3.7)       – MAN GRADE
+  KNIME Open Street Map Integration              – OBU, OBU 1, OBU_TEST, AllInOneTESTv2 (tylko podgląd na mapie)
+  KNIME JFreeChart, KNIME Data Generation, KNIME Views – DrivingErrors, OBU_TEST (wykresy)
+Węzły podstawowe (Base, Core) są w każdej instalacji.
+
+
+3. Import
+---------
+1. W KNIME Explorer, w przestrzeni LOCAL, utworzyć katalogi LINCOR/TELEMETRIA.
+2. File → Import KNIME Workflow… → wskazać OBU.knar → cel: LOCAL:/LINCOR/TELEMETRIA.
+   Powstanie LOCAL:/LINCOR/TELEMETRIA/OBU/ z workflowami OBU, OBU 1, OBU 2, OBU tune, OBU_CLEAN, OBU_TEST,
+   MAN GRADE, SRV (pusty) oraz plikiem gears.csv.
+   To położenie jest istotne: węzeł #581 CSV Reader w workflowach OBU* czyta
+   knime://LOCAL/LINCOR/TELEMETRIA/OBU/gears.csv. Przy innym położeniu trzeba w nim wskazać gears.csv.
+3. Pliki .knwf importuje się tak samo (dowolne miejsce). W AllInOneTESTv2 węzeł CSV Reader trzeba
+   skierować na gears.csv z archiwum OBU.knar.
+
+Ścieżki do danych zapisane w węzłach pochodzą z komputera autora i przy każdym węźle wejściowym
+trzeba je zmienić na własne (pkt 4–6).
+
+
+4. Krok 1: OBU tune → amatorzy.csv
+----------------------------------
+Dla każdego przejazdu: dekodowanie sygnałów, różnice czasu, średnie krótko- i długookresowe, offsety IMU,
+podpróbkowanie, podział na manewry (STP, DRV, ACC, CRU, DEC, MOF, STR, TRL, TRR), cechy manewru oraz
+dołączenie ocen z pliku driver_score_<nazwa przejazdu> leżącego obok przejazdu.
+
+Dane wejściowe: katalog 1_miasto/amatorzy_2023-12/ z przekazanych danych (138 przejazdów, 137 plików ocen).
+
+Ustawienia węzłów (dwuklik lub Configure…):
+
+  #581 CSV Reader (gears.csv)
+      bez zmian, jeśli import wykonano jak w pkt 3.
+
+  #210 List Files/Folders
+      Folder: pełna ścieżka do katalogu …\1_miasto\amatorzy_2023-12.
+      Pozostałe bez zmian: Include subfolders – włączone, rozszerzenie csv,
+      filtr nazw plików (regex) ^(?!driver_).+ , filtr folderów ^((?!Clio).)*$ .
+      Zobacz też uwagę 4a.
+
+  #473 File Reader
+      ścieżka podawana z pętli (zmienna Path_location). Jeśli przy konfiguracji zgłosi brak pliku – wskazać
+      dowolny przejazd z katalogu amatorów (71 kolumn, separator „,”, kodowanie windows-1250).
+
+  #676 Java Edit Variable (simple)
+      tworzy ścieżkę pliku driver_score_… obok przejazdu. Zapisana wersja dzieli ścieżkę znakiem '\\' i działa
+      tylko na Windows. Zalecane: zastąpić całe wyrażenie wersją niezależną od systemu:
+          java.io.File f = new java.io.File($${SPath_location}$$);
+          return new java.io.File(f.getParentFile(), "driver_score_" + f.getName()).getPath();
+      (typ zwracany String i zmienna wynikowa Label_location – bez zmian).
+      Objaw braku poprawki na macOS/Linux: błąd w #670 „The specified file driver_score_/… does not exist”.
+
+  #680 CSV Writer
+      w zapisanym workflowie NIE ma podłączonego wejścia. Połączyć wyjście węzła #679 Column Appender
+      z wejściem #680 i ustawić ścieżkę pliku wynikowego, np. …\amatorzy.csv
+      (separator „,”, nagłówek, kodowanie windows-1250 – bez zmian).
+
+4a. Brak jednego pliku ocen
+   Dla przejazdu „Volkswagen Passat-2023-12-06--15-42-Wszystko_1_.csv” nie ma pliku driver_score, więc pętla
+   ocen (#675 → #670 CSV Reader) zatrzyma się na nim z błędem. Należy go wykluczyć, ustawiając w #210 filtr
+   nazw plików na:   ^(?!driver_)(?!.*2023-12-06--15-42).+
+   (wynik obejmie wtedy 137 przejazdów).
+
+Uruchomienie: Execute all (Shift+F7) albo prawy klik na #680 CSV Writer → Execute.
+  - postęp widać na węzłach Loop End (#617, #678);
+  - pętla ocen odczytuje plik ocen dla każdego wiersza-manewru (ok. 45 tys. odczytów), dlatego trwa najdłużej –
+    od kilkudziesięciu minut do kilku godzin;
+  - węzły Box Plot (#716–#728) służą tylko do podglądu.
+Wynik: CSV z 98 kolumnami (ID, Label, Start, End, … , Path_location, RelMaxY … , SpeedRange oraz 7 ocen
+POSTOJ … OCENA OGOLNA), jeden wiersz na manewr, ok. 45 tys. wierszy.
+
+
+5. Krok 2: MAN GRADE – modele ocen
+----------------------------------
+  #1 CSV Reader, #786 CSV Reader, #846 CSV Reader
+      wszystkie trzy wskazać na amatorzy.csv z kroku 1 (separator „,”, nagłówek, kodowanie windows-1250).
+
+Uruchomienie: Execute all.
+Wyniki: węzły Scorer (np. #838, #726, #719) – prawy klik → Accuracy statistics / Confusion matrix.
+Modele: regresja wielomianowa (Polynomial Regression), Weka PART, Fuzzy Rule – osobno dla każdej kategorii oceny.
+
+
+6. Kontrola poprawności
+-----------------------
+  - Loop End #617 w kroku 1 wykonuje tyle iteracji, ile jest przejazdów (137 przy filtrze z pkt 4a).
+  - Wynik kroku 1 ma ok. 45 tys. wierszy; orientacyjny rozkład kolumny Label: CRU ok. 26%, ACC 21%, DEC 20%,
+    STR 13%, TRR 6%, TRL 5%, STP 3%, DRV 3%, MOF 3%.
