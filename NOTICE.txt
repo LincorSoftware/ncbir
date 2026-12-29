@@ -1,0 +1,19 @@
+Driver Safety Evaluation – Isolated R&D Classification Workflow
+Copyright 2026 Lincor Software Sp. z o.o. sp. k.
+
+This software component was developed within R&D project No. POIR.01.01.01-00-0057/21-00
+("Development and verification in real conditions of a tool based on supervised machine
+learning algorithms to evaluate driver's driving and increase its safety"), co-financed
+by the European Union from the European Regional Development Fund (ERDF) under the
+Smart Growth Operational Programme 2014–2020 (POIR 1.1.1 – Fast Track) through the
+National Centre for Research and Development (NCBR).
+
+SCOPE NOTICE:
+- The Apache License, Version 2.0 (LICENSE) applies solely to the software source code,
+  scripts, and KNIME workflow files placed in the `knime/` directory of this repository.
+- Research datasets in the `dataset/` directory and research documentation are licensed
+  separately under Creative Commons Attribution-NonCommercial 4.0 International
+  (CC BY-NC 4.0) — see `DATA_LICENSE`.
+- Commercial products, SaaS infrastructure, trademarks, and trade names of Lincor Software
+  Sp. z o.o. sp. k. (including "Lincor", "SafeDriving Portal", "TruckOnline") are NOT
+  licensed under Apache-2.0.
