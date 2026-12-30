@@ -29,7 +29,7 @@ W repozytorium zastosowano rozdzielny model licencjonowania kodu oprogramowania 
 | Ścieżka | Zawartość | Licencja | Warunki kluczowe |
 | :--- | :--- | :--- | :--- |
 | `knime/` | Wyodrębniony workflow analityczny KNIME (algorytm przetwarzania cech i klasyfikacji stylu jazdy) | **Apache License 2.0** (`LICENSE`) | Dozwolone użycie, modyfikacja i redystrybucja na zasadach równego dostępu z zachowaniem klauzuli patentowej i ochrony znaków towarowych |
-| `dataset/` | Wybrane, zweryfikowane i pseudonimizowane dane badawcze z przejazdów referencyjnych | **CC BY-NC 4.0** (`DATA_LICENSE`) | Swobodny dostęp i użycie **wyłącznie do celów niekomercyjnych** (badawczych, naukowych, edukacyjnych) z wymogiem uznania autorstwa |
+| `dataset/` | Wybrane, zweryfikowane i spseudonimizowane dane badawcze z przejazdów referencyjnych | **CC BY-NC 4.0** (`DATA_LICENSE`) | Swobodny dostęp i użycie **wyłącznie do celów niekomercyjnych** (badawczych, naukowych, edukacyjnych) z wymogiem uznania autorstwa |
 | `METHODOLOGY.md` | Metodyka badań, definicja metryk walidacyjnych i opis ograniczeń wyników | **CC BY-NC 4.0** (`DATA_LICENSE`) | Dokumentacja badawcza towarzysząca danym |
 | `LICENSE`, `NOTICE`, `DATA_LICENSE` | Pełne teksty prawne i noty atrybucyjne | — | Wiążące warunki prawne |
 
