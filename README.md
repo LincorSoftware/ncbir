@@ -54,7 +54,7 @@ Zgodnie z Polityką Ochrony Własności Intelektualnej Lincor Software Sp. z o.o
 
 ## 4. Ochrona prywatności i anonimizacja (RODO)
 
-Dane udostępnione w katalogu `dataset/` zostały poddane selekcji oraz zostały oczyszczone i częściowo zanonimizowane (spseudonimizowane). Zbiór nie zawiera danych osobowych w rozumieniu Rozporządzenia Parlamentu Europejskiego i Rady (UE) 2016/679 (RODO) — usunięto bezpośrednie i pośrednie identyfikatory kierowców umożliwiające identyfikację tras osób fizycznych.
+Dane udostępnione w katalogu `dataset/` zostały poddane selekcji oraz zostały oczyszczone i spseudonimizowane. Zbiór nie zawiera danych osobowych w rozumieniu Rozporządzenia Parlamentu Europejskiego i Rady (UE) 2016/679 (RODO) — usunięto bezpośrednie i pośrednie identyfikatory kierowców umożliwiające identyfikację tras osób fizycznych.
 
 ---
 
